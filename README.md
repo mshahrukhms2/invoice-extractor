@@ -17,7 +17,7 @@ Local Parser (extractor.py)
    │
    ▼
 Structured Extraction (extractor.py)
-   ├─ Gemini API (google-genai, gemini-2.5-flash) when GEMINI_API_KEY is set
+   ├─ Gemini API (google-genai, gemini-3.5-flash-lite) when GEMINI_API_KEY is set
    └─ Built-in Smart Offline Fallback Parser (regex + layout heuristics)
    │
    ▼

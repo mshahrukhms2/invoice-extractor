@@ -228,7 +228,7 @@ with st.sidebar:
         )
     else:
         source_label = "sidebar input" if ui_api_key.strip() else "environment / .env"
-        st.success(f"**Mode: Gemini 2.5 Flash**\n\nAPI key loaded from {source_label}.")
+        st.success(f"**Mode: gemini-3.5-flash-lite**\n\nAPI key loaded from {source_label}.")
 
     st.divider()
     st.markdown(

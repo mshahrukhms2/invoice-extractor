@@ -39,8 +39,8 @@ def _coerce_float(value: Any, default: Optional[float] = None) -> Optional[float
 
 
 class LineItem(BaseModel):
-    description: str = Field(..., min_length=1, description="Item or service description")
-    quantity: float = Field(default=1.0, gt=0, description="Quantity of items or hours")
+    description: str = Field(..., description="Item or service description")
+    quantity: float = Field(default=1.0, description="Quantity of items or hours")
     unit_price: Optional[float] = Field(default=None, description="Price per unit, if available")
     amount: float = Field(..., description="Line total amount")
 
@@ -79,7 +79,7 @@ class InvoiceData(BaseModel):
     invoice_number: Optional[str] = Field(default=None, description="Invoice or receipt identifier")
     date: Optional[str] = Field(default=None, description="Invoice date in YYYY-MM-DD format")
     line_items: List[LineItem] = Field(default_factory=list, description="Extracted line items")
-    tax: float = Field(default=0.0, ge=0.0, description="Total tax amount")
+    tax: float = Field(default=0.0, description="Total tax amount")
     total: Optional[float] = Field(default=None, description="Grand total printed on invoice")
 
     @field_validator("vendor", "invoice_number", "date", mode="before")
@@ -94,7 +94,10 @@ class InvoiceData(BaseModel):
     @classmethod
     def _parse_tax(cls, v: Any) -> float:
         res = _coerce_float(v, default=0.0)
-        return round(res if res is not None else 0.0, 2)
+        val = round(res if res is not None else 0.0, 2)
+        if val < 0:
+            raise ValueError("Tax cannot be negative")
+        return val
 
     @field_validator("total", mode="before")
     @classmethod
@@ -709,7 +712,7 @@ def extract_with_gemini(
     raw_text: str,
     image_bytes: Optional[bytes] = None,
     mime_type: Optional[str] = None,
-    model_name: str = "gemini-2.5-flash",
+    model_name: str = "gemini-3.5-flash-lite",
 ) -> InvoiceData:
     from google import genai
     from google.genai import types
